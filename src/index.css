@@ -1,0 +1,311 @@
+/* ── Fonts ──────────────────────────────────────────────────────────────────── */
+/* JetBrains Mono loaded via <link> in index.html */
+
+/* ── Colour palette ─────────────────────────────────────────────────────────── */
+:root {
+  --bg:          #000000;
+  --window-bg:   #060606;
+  --border:      #1a1a1a;
+
+  --text:        #ffffff;
+  --text-dim:    #7a7a7a;
+  --text-dimmer: #363636;
+
+  --green:   #3fb950;
+  --cyan:    #1de9ff;      /* bright cyan-blue for accents & logo */
+  --yellow:  #e3b341;
+  --red:     #f85149;
+  --purple:  #c792ff;
+  --orange:  #ffa657;
+
+  /* macOS traffic-light dots */
+  --dot-red:    #ff5f57;
+  --dot-yellow: #febc2e;
+  --dot-green:  #28c840;
+
+  --radius: 12px;
+  --font: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  background: #ffffff;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Screen (outer centering wrapper) ──────────────────────────────────────── */
+.screen {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: text;
+  background: #ffffff;
+}
+
+/* ── Terminal window ────────────────────────────────────────────────────────── */
+.window {
+  width: 100%;
+  max-width: 860px;
+  height: calc(100vh - 48px);
+  max-height: 680px;
+  background: var(--window-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.04) inset,
+    0 32px 80px rgba(0,0,0,.6);
+}
+
+/* ── Title bar ──────────────────────────────────────────────────────────────── */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: 40px;
+  background: rgba(255,255,255,.03);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: block;
+}
+.dot-red    { background: var(--dot-red); }
+.dot-yellow { background: var(--dot-yellow); }
+.dot-green  { background: var(--dot-green); }
+
+.titlebar-label {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dimmer);
+  letter-spacing: .04em;
+}
+
+/* ── Output area ────────────────────────────────────────────────────────────── */
+.output-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 8px;
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+.output-area::-webkit-scrollbar { width: 6px; }
+.output-area::-webkit-scrollbar-track { background: transparent; }
+.output-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.output-area::-webkit-scrollbar-thumb:hover { background: var(--text-dimmer); }
+
+/* ── Animated output lines ──────────────────────────────────────────────────── */
+@keyframes lineIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+.output-line {
+  animation: lineIn 180ms ease forwards;
+  opacity: 0;           /* starts invisible; animation fills to 1 */
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 1px 0;
+}
+
+/* Line type colours */
+.output-default  { color: var(--text); }
+.output-success  { color: var(--cyan); }
+.output-error    { color: var(--red); }
+.output-info     { color: var(--cyan); }
+.output-dim      { color: var(--text-dim); }
+.output-command  { color: var(--text-dim); }
+.output-raw      { color: var(--text); }
+
+/* ASCII art: smaller font */
+.output-ascii {
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--green);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ── Logo + sparkle ──────────────────────────────────────────────────────────── */
+.logo-wrapper {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+  margin-bottom: 4px;
+}
+
+.logo-art {
+  display: block;
+  font-family: var(--font);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--cyan);
+  white-space: pre;
+  overflow-x: auto;
+  letter-spacing: 0;
+}
+
+/* Blinking sparkle stars floating beside the logo */
+@keyframes sparkle-blink {
+  0%, 100% { opacity: 0;   transform: scale(0.55) rotate(-15deg); }
+  45%, 55% { opacity: 1;   transform: scale(1.15) rotate(12deg);  }
+}
+
+.sparkle {
+  position: absolute;
+  color: var(--cyan);
+  animation: sparkle-blink 2s ease-in-out infinite;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+}
+
+/* Scatter the stars around the top-right corner of the logo text */
+.sp1 { top:  0px; right: -28px; font-size: 14px; animation-delay: 0s;    }
+.sp2 { top: 16px; right: -14px; font-size:  9px; animation-delay: 0.55s; }
+.sp3 { top: 34px; right: -36px; font-size: 11px; animation-delay: 1.1s;  }
+.sp4 { top:  8px; right: -52px; font-size:  8px; animation-delay: 0.3s;  }
+.sp5 { top: 24px; right: -62px; font-size: 12px; animation-delay: 0.8s;  }
+
+/* ── Input area — white theme ────────────────────────────────────────────────── */
+.input-area {
+  padding: 4px 20px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  flex-shrink: 0;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompt {
+  color: #ffffff;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.prompt-echo {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.terminal-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  caret-color: transparent; /* hide default caret; we use a custom block */
+  line-height: 1.6;
+  min-width: 0;
+}
+
+/* Blinking block cursor */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.cursor-block {
+  display: inline-block;
+  width: 8px;
+  height: 1.1em;
+  background: #ffffff;
+  animation: blink 1.1s step-end infinite;
+  vertical-align: text-bottom;
+  flex-shrink: 0;
+}
+
+/* ── Suggestion chips ───────────────────────────────────────────────────────── */
+.chips {
+  display: flex;
+  gap: 6px;
+  padding: 6px 20px 12px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font);
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: border-color 120ms, color 120ms, background 120ms;
+  line-height: 1.6;
+}
+
+.chip:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(63, 185, 80, .07);
+}
+
+/* ── Inline helpers (used in command JSX) ───────────────────────────────────── */
+.cmd-name  { color: var(--text);   font-weight: 500; }
+.text-dim  { color: var(--text-dim); }
+.label     { color: var(--text); }
+.text-green{ color: var(--green); }
+.text-red  { color: var(--red); }
+
+.tag, .skill-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin: 0 3px 2px 0;
+  border: 1px solid currentColor;
+  opacity: .85;
+}
+
+.link {
+  color: var(--cyan);
+  text-decoration: none;
+}
+.link:hover {
+  text-decoration: underline;
+  opacity: .85;
+}
+
+/* ── Responsive: shrink font on small screens ───────────────────────────────── */
+@media (max-width: 560px) {
+  html { font-size: 12px; }
+  .output-ascii { font-size: 7px; }
+  .screen { padding: 0; }
+  .window { max-height: 100vh; border-radius: 0; border: none; }
+}
